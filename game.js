@@ -463,5 +463,276 @@ function importQuestions() {
     input.click();
 }
 
+// Particle Effects System
+class ParticleSystem {
+    constructor() {
+        this.particleContainer = null;
+        this.init();
+    }
+
+    init() {
+        if (!this.particleContainer) {
+            this.particleContainer = document.createElement('div');
+            this.particleContainer.className = 'particle-container';
+            document.body.appendChild(this.particleContainer);
+        }
+    }
+
+    createParticles(type, count, x = null, y = null) {
+        for (let i = 0; i < count; i++) {
+            setTimeout(() => {
+                const particle = document.createElement('div');
+                particle.className = `${type}-particle`;
+
+                if (x !== null && y !== null) {
+                    particle.style.left = x + 'px';
+                    particle.style.top = y + 'px';
+
+                    if (type === 'explosion') {
+                        const angle = (Math.PI * 2 * i) / count;
+                        const velocity = 50 + Math.random() * 100;
+                        particle.style.setProperty('--x', `${Math.cos(angle) * velocity}px`);
+                        particle.style.setProperty('--y', `${Math.sin(angle) * velocity}px`);
+                    }
+                } else {
+                    particle.style.left = Math.random() * window.innerWidth + 'px';
+                    particle.style.top = Math.random() * window.innerHeight + 'px';
+                }
+
+                this.particleContainer.appendChild(particle);
+
+                setTimeout(() => {
+                    particle.remove();
+                }, 3000);
+            }, i * 50);
+        }
+    }
+
+    createCelebration(text) {
+        const celebration = document.createElement('div');
+        celebration.className = 'celebration-text';
+        celebration.textContent = text;
+        document.body.appendChild(celebration);
+
+        setTimeout(() => {
+            celebration.remove();
+        }, 2000);
+    }
+
+    createFireEffect(element) {
+        const rect = element.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height;
+
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                const fireParticle = document.createElement('div');
+                fireParticle.className = 'fire-particle';
+                fireParticle.style.left = (centerX + (Math.random() - 0.5) * 50) + 'px';
+                fireParticle.style.top = centerY + 'px';
+                this.particleContainer.appendChild(fireParticle);
+
+                setTimeout(() => {
+                    fireParticle.remove();
+                }, 2000);
+            }, i * 100);
+        }
+    }
+}
+
+const particleSystem = new ParticleSystem();
+
+// Enhanced Screen Management
+function showScreen(screenId) {
+    const currentScreen = document.querySelector('.screen.active');
+    const nextScreen = document.getElementById(screenId + 'Screen');
+
+    if (currentScreen && currentScreen.id !== screenId + 'Screen') {
+        currentScreen.classList.remove('active');
+        currentScreen.classList.add('exit-left');
+
+        setTimeout(() => {
+            currentScreen.classList.remove('exit-left');
+            currentScreen.style.display = 'none';
+        }, 300);
+    }
+
+    nextScreen.style.display = 'block';
+    setTimeout(() => {
+        nextScreen.classList.add('active');
+    }, 50);
+
+    gameState.currentScreen = screenId;
+}
+
+// Enhanced Score Update with Animation
+function updateScore(team, points) {
+    const scoreElement = document.getElementById(`team${team}ScoreValue`);
+    const currentScore = team === 'A' ? gameState.teamAScore : gameState.teamBScore;
+
+    scoreElement.classList.add('updating');
+    particleSystem.createFireEffect(scoreElement);
+
+    setTimeout(() => {
+        scoreElement.textContent = currentScore;
+        scoreElement.classList.remove('updating');
+    }, 400);
+
+    if (points > 1) {
+        particleSystem.createCelebration(`+${points} نقطة! 🎉`);
+    }
+}
+
+// Enhanced Timer with Fire Effects
+function updateTimerDisplay() {
+    document.getElementById('timerText').textContent = gameState.timeLeft;
+    const progress = ((30 - gameState.timeLeft) / 30) * 360;
+    document.getElementById('timerCircle').style.setProperty('--progress', `${progress}deg`);
+
+    const timerElement = document.getElementById('timerCircle');
+
+    if (gameState.timeLeft <= 5) {
+        timerElement.classList.add('warning');
+        // Add fire particles for urgency
+        if (gameState.timeLeft % 2 === 0) {
+            particleSystem.createFireEffect(timerElement);
+        }
+    } else {
+        timerElement.classList.remove('warning');
+    }
+}
+
+// Enhanced Answer Selection with Particles
+function selectAnswer(answerIndex) {
+    stopTimer();
+
+    const options = document.querySelectorAll('.option');
+    const isCorrect = answerIndex === gameState.currentQuestion.correct;
+
+    const selectedOption = options[answerIndex >= 0 ? answerIndex : 0];
+    const rect = selectedOption.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    options.forEach((option, index) => {
+        option.onclick = null;
+        if (index === gameState.currentQuestion.correct) {
+            option.classList.add('correct');
+            // Create explosion particles for correct answer
+            particleSystem.createParticles('explosion', 12, centerX, centerY);
+        } else if (index === answerIndex && !isCorrect) {
+            option.classList.add('incorrect');
+        }
+    });
+
+    // Update score
+    let points = 0;
+    if (isCorrect) {
+        points = 1;
+
+        // Bonus point for quick answer (under 10 seconds)
+        const timeTaken = (Date.now() - gameState.questionStartTime) / 1000;
+        if (timeTaken < 10) {
+            points = 2;
+            particleSystem.createCelebration('إجابة سريعة! ⚡');
+        }
+
+        if (gameState.currentTeam === 'A') {
+            gameState.teamAScore += points;
+            updateScore('A', points);
+        } else {
+            gameState.teamBScore += points;
+            updateScore('B', points);
+        }
+
+        // Create celebration particles
+        particleSystem.createParticles('particle', 8);
+    } else {
+        particleSystem.createCelebration('حظاً أوفر في المرة القادمة! 💪');
+    }
+
+    // Switch teams
+    gameState.currentTeam = gameState.currentTeam === 'A' ? 'B' : 'A';
+    updateTeamIndicator();
+
+    document.getElementById('nextQuestionBtn').classList.remove('hidden');
+}
+
+// Enhanced Team Indicator
+function updateTeamIndicator() {
+    const teamAScore = document.getElementById('teamAScore');
+    const teamBScore = document.getElementById('teamBScore');
+
+    if (gameState.currentTeam === 'A') {
+        teamAScore.classList.add('active');
+        teamBScore.classList.remove('active');
+        particleSystem.createFireEffect(teamAScore);
+    } else {
+        teamAScore.classList.remove('active');
+        teamBScore.classList.add('active');
+        particleSystem.createFireEffect(teamBScore);
+    }
+}
+
+// Enhanced Results with Celebration
+function showResults() {
+    showScreen('results');
+
+    document.getElementById('finalTeamAName').textContent = gameState.teamAName;
+    document.getElementById('finalTeamBName').textContent = gameState.teamBName;
+    document.getElementById('finalTeamAScore').textContent = gameState.teamAScore;
+    document.getElementById('finalTeamBScore').textContent = gameState.teamBScore;
+
+    const winnerAnnouncement = document.getElementById('winnerAnnouncement');
+
+    if (gameState.teamAScore > gameState.teamBScore) {
+        winnerAnnouncement.textContent = `🏆 ${gameState.teamAName} هو الفريق الفائز! 🏆`;
+        particleSystem.createCelebration('فوز مذهل! 🎊');
+    } else if (gameState.teamBScore > gameState.teamAScore) {
+        winnerAnnouncement.textContent = `🏆 ${gameState.teamBName} هو الفريق الفائز! 🏆`;
+        particleSystem.createCelebration('فوز رائع! 🎊');
+    } else {
+        winnerAnnouncement.textContent = `🏆 تعادل! 🏆`;
+        particleSystem.createCelebration('متساويون! 🤝');
+    }
+
+    // Create celebration particles for the end of game
+    particleSystem.createParticles('particle', 20);
+}
+
+// Enhanced Title Animation
+function enhanceTitleAnimations() {
+    const titles = document.querySelectorAll('.game-title');
+    titles.forEach(title => {
+        title.setAttribute('data-text', title.textContent);
+    });
+}
+
+// Game Stability Improvements
+function handleErrors() {
+    window.addEventListener('error', (e) => {
+        console.error('Game Error:', e.error);
+        particleSystem.createCelebration('حدث خطأ! 🔄');
+    });
+
+    window.addEventListener('unhandledrejection', (e) => {
+        console.error('Unhandled Promise Rejection:', e.reason);
+        particleSystem.createCelebration('خطأ غير معالج! 🔄');
+    });
+}
+
+// Initialize Enhanced Features
+function init() {
+    loadQuestionsFromStorage();
+    showScreen('intro');
+    enhanceTitleAnimations();
+    handleErrors();
+
+    // Create initial particle effect
+    setTimeout(() => {
+        particleSystem.createParticles('particle', 10);
+    }, 1000);
+}
+
 // Initialize the game when page loads
 window.onload = init;
