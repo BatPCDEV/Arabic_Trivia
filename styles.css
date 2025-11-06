@@ -338,18 +338,48 @@ body::before {
     animation: timerInnerGlow 2s ease-in-out infinite;
 }
 
-@keyframes pulse {
+@keyframes timerPulse {
     0%, 100% {
         transform: scale(1);
+        box-shadow:
+            0 0 30px rgba(255, 154, 0, 0.2),
+            inset 0 0 20px rgba(255, 107, 107, 0.1);
     }
     50% {
         transform: scale(1.05);
+        box-shadow:
+            0 0 60px rgba(255, 154, 0, 0.4),
+            inset 0 0 40px rgba(255, 107, 107, 0.3);
+    }
+}
+
+@keyframes timerInnerGlow {
+    0%, 100% {
+        opacity: 0.3;
+        transform: scale(0.9);
+    }
+    50% {
+        opacity: 0.6;
+        transform: scale(1.1);
     }
 }
 
 .timer-circle.warning {
-    background: conic-gradient(#FF6B6B 0deg, #FF6B6B var(--progress), #ffcccc var(--progress), #ffcccc 360deg);
-    animation: pulse 0.5s infinite;
+    background: conic-gradient(#FF6B6B 0deg, #FF4500 var(--progress), #ffcccc var(--progress), #ffcccc 360deg);
+    animation: timerPulse 0.3s infinite, timerWarningFlash 0.5s infinite;
+    box-shadow:
+        0 0 80px rgba(255, 69, 0, 0.6),
+        0 0 120px rgba(255, 107, 107, 0.4),
+        inset 0 0 50px rgba(255, 0, 0, 0.3);
+}
+
+@keyframes timerWarningFlash {
+    0%, 100% {
+        filter: brightness(1) saturate(1);
+    }
+    50% {
+        filter: brightness(1.2) saturate(1.5);
+    }
 }
 
 .round-indicator {
