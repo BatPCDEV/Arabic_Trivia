@@ -13,8 +13,57 @@ let gameState = {
     currentQuestion: null,
     questionStartTime: null,
     rounds: ['countries', 'football', 'puzzles', 'speed'],
-    currentRoundIndex: 0
+    currentRoundIndex: 0,
+    // Enhanced stats
+    correctAnswers: 0,
+    totalAnswers: 0,
+    quickAnswers: 0,
+    totalTime: 0,
+    roundScores: {
+        countries: { A: 0, B: 0 },
+        football: { A: 0, B: 0 },
+        puzzles: { A: 0, B: 0 },
+        speed: { A: 0, B: 0 }
+    }
 };
+
+// Leaderboard System
+class LeaderboardManager {
+    constructor() {
+        this.entries = this.loadLeaderboard();
+    }
+
+    loadLeaderboard() {
+        const stored = localStorage.getItem('triviaLeaderboard');
+        return stored ? JSON.parse(stored) : [];
+    }
+
+    saveLeaderboard() {
+        localStorage.setItem('triviaLeaderboard', JSON.stringify(this.entries));
+    }
+
+    addEntry(teamName, score, stats) {
+        const entry = {
+            id: Date.now(),
+            teamName: teamName,
+            score: score,
+            stats: stats,
+            date: new Date().toLocaleDateString('ar-SA'),
+            timestamp: Date.now()
+        };
+
+        this.entries.push(entry);
+        this.entries.sort((a, b) => b.score - a.score);
+        this.entries = this.entries.slice(0, 10); // Keep top 10
+        this.saveLeaderboard();
+    }
+
+    getTopEntries(limit = 5) {
+        return this.entries.slice(0, limit);
+    }
+}
+
+const leaderboardManager = new LeaderboardManager();
 
 // Editor State
 let editorState = {
