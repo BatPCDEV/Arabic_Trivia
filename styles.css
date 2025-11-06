@@ -385,16 +385,60 @@ body::before {
 .round-indicator {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    background: linear-gradient(45deg, #667eea, #764ba2);
+    gap: 15px;
+    background: linear-gradient(45deg, #FF6B6B, #FFA500, #FFD700);
     color: white;
-    padding: 15px 30px;
+    padding: 18px 35px;
     border-radius: 50px;
-    font-size: 1.3rem;
+    font-size: 1.4rem;
     font-weight: bold;
     margin-bottom: 30px;
-    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
-    animation: slideIn 0.5s ease-out;
+    box-shadow:
+        0 0 30px rgba(255, 154, 0, 0.4),
+        0 5px 20px rgba(255, 107, 107, 0.3);
+    animation: slideIn 0.5s ease-out, roundPulse 3s ease-in-out infinite;
+    position: relative;
+    overflow: hidden;
+}
+
+.round-indicator::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.1) 50%,
+        transparent 70%
+    );
+    animation: roundShine 4s ease-in-out infinite;
+}
+
+@keyframes roundPulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow:
+            0 0 20px rgba(255, 154, 0, 0.3),
+            0 5px 15px rgba(255, 107, 107, 0.2);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow:
+            0 0 40px rgba(255, 154, 0, 0.5),
+            0 8px 25px rgba(255, 107, 107, 0.4);
+    }
+}
+
+@keyframes roundShine {
+    0% {
+        transform: translateX(-100%) translateY(-100%) rotate(0deg);
+    }
+    100% {
+        transform: translateX(100%) translateY(100%) rotate(360deg);
+    }
 }
 
 @keyframes slideIn {
