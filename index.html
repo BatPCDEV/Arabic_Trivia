@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الفرق – معلومات ودول وكرة قدم!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 95%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            animation: floatIn 0.8s ease-out;
+            overflow: hidden;
+        }
+
+        @keyframes floatIn {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .screen {
+            display: none;
+            padding: 40px;
+            text-align: center;
+            min-height: 600px;
+            position: relative;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .game-title {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5));
+            }
+            to {
+                filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+            }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .team-inputs {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .team-input {
+            text-align: center;
+        }
+
+        .team-input label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .team-input input {
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .team-input input:focus {
+            outline: none;
+            border-color: #007bff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(50%, 50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #27AE60, #229954);
+            color: white;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #333;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .timer-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .timer-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(#FF6B6B 0deg, #FF6B6B var(--progress), #f0f0f0 var(--progress), #f0f0f0 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .timer-circle.warning {
+            background: conic-gradient(#FF6B6B 0deg, #FF6B6B var(--progress), #ffcccc var(--progress), #ffcccc 360deg);
+            animation: pulse 0.5s infinite;
+        }
+
+        .round-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .question-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 2px solid #f0f0f0;
+            animation: shimmer 0.5s ease-out;
+        }
+
+        @keyframes shimmer {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option {
+            padding: 20px;
+            font-size: 1.4rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(0, 123, 255, 0.1), rgba(0, 123, 255, 0.05));
+            transition: width 0.3s;
+        }
+
+        .option:hover::before {
+            width: 100%;
+        }
+
+        .option:hover {
+            border-color: #007bff;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.2);
+        }
+
+        .option.selected {
+            border-color: #007bff;
+            background: rgba(0, 123, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        .option.correct {
+            border-color: #27AE60;
+            background: rgba(39, 174, 96, 0.1);
+            animation: correctFlash 0.5s ease-out;
+        }
+
+        .option.incorrect {
+            border-color: #FF6B6B;
+            background: rgba(255, 107, 107, 0.1);
+            animation: shake 0.5s ease-out;
+        }
+
+        @keyframes correctFlash {
+            0%, 100% {
+                background: rgba(39, 174, 96, 0.1);
+            }
+            50% {
+                background: rgba(39, 174, 96, 0.3);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-10px);
+            }
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .team-score {
+            flex: 1;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s;
+        }
+
+        .team-score.active {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 123, 255, 0.3);
+            border-color: #007bff;
+        }
+
+        .team-score h3 {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #27AE60, #229954);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: right;
+        }
+
+        .instructions h2 {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 15px;
+            position: relative;
+            padding-right: 30px;
+        }
+
+        .instructions li::before {
+            content: "🎯";
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+
+        .results-container {
+            text-align: center;
+            animation: bounceIn 0.8s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .winner-announcement {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .final-scores {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .final-score-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            min-width: 200px;
+        }
+
+        .final-score-card h3 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #27AE60;
+        }
+
+        .edit-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(45deg, #6c757d, #495057);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .edit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .editor-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .editor-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+            flex-wrap: wrap;
+        }
+
+        .editor-tab {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .editor-tab.active {
+            color: #007bff;
+            border-bottom-color: #007bff;
+            background: rgba(0, 123, 255, 0.05);
+        }
+
+        .question-form {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .options-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .question-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+            background: #fafafa;
+        }
+
+        .question-item {
+            background: white;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #e0e0e0;
+        }
+
+        .question-item:hover {
+            background: #f0f0f0;
+            transform: translateX(-5px);
+        }
+
+        .question-item.selected {
+            background: rgba(0, 123, 255, 0.1);
+            border-color: #007bff;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 1rem;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #6c757d, #495057);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                width: 98%;
+                margin: 10px;
+            }
+
+            .screen {
+                padding: 20px;
+            }
+
+            .game-title {
+                font-size: 2rem;
+            }
+
+            .question-text {
+                font-size: 1.4rem;
+            }
+
+            .option {
+                font-size: 1.1rem;
+                padding: 15px;
+            }
+
+            .team-inputs {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .score-board {
+                flex-direction: column;
+            }
+
+            .final-scores {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+
+            .editor-tabs {
+                overflow-x: auto;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .edit-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Edit Button -->
+        <button class="edit-btn" onclick="showEditor()" id="editBtn">تعديل الأسئلة</button>
+
+        <!-- Introduction Screen -->
+        <div class="screen active" id="introScreen">
+            <h1 class="game-title">🎮 تحدي الفرق 🎮</h1>
+            <p class="subtitle">معلومات ودول وكرة قدم!</p>
+
+            <div class="team-inputs">
+                <div class="team-input">
+                    <label for="teamA">اسم الفريق الأول:</label>
+                    <input type="text" id="teamA" placeholder="الفريق أ" value="الفريق أ">
+                </div>
+                <div class="team-input">
+                    <label for="teamB">اسم الفريق الثاني:</label>
+                    <input type="text" id="teamB" placeholder="الفريق ب" value="الفريق ب">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="startGame()">ابدأ اللعب</button>
+        </div>
+
+        <!-- Instructions Screen -->
+        <div class="screen" id="instructionsScreen">
+            <h1 class="game-title">📜 كيفية اللعب</h1>
+
+            <div class="instructions">
+                <h2>قواعد اللعبة:</h2>
+                <ul>
+                    <li>تعاونوا كفريق للإجابة على كل سؤال معاً!</li>
+                    <li>كل سؤال له 30 ثانية للإجابة</li>
+                    <li>الجواب الصحيح يعطي فريقك نقطة واحدة</li>
+                    <li>الإجابة السريعة (أقل من 10 ثوانٍ) تعطي نقطة إضافية</li>
+                    <li>الفريق الذي يحصل على أعلى نقاط يفوز!</li>
+                    <li>ستكون هناك 4 جولات: الدول 🌍، كرة القدم ⚽، الألغاز ❓، والسرعة 🕒</li>
+                </ul>
+            </div>
+
+            <button class="btn btn-success" onclick="showInstructions()">متابعة</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="screen" id="gameScreen">
+            <div class="round-indicator" id="roundIndicator">
+                <span id="roundIcon">🌍</span>
+                <span id="roundName">جولة الدول</span>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer-circle" id="timerCircle" style="--progress: 0deg;">
+                    <span id="timerText">30</span>
+                </div>
+            </div>
+
+            <div class="score-board">
+                <div class="team-score active" id="teamAScore">
+                    <h3 id="teamAName">الفريق أ</h3>
+                    <div class="score" id="teamAScoreValue">0</div>
+                </div>
+                <div class="team-score" id="teamBScore">
+                    <h3 id="teamBName">الفريق ب</h3>
+                    <div class="score" id="teamBScoreValue">0</div>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-text" id="questionText">
+                    loading question...
+                </div>
+                <div class="options-container" id="optionsContainer">
+                    <!-- Options will be dynamically generated -->
+                </div>
+            </div>
+
+            <button class="btn btn-warning hidden" id="nextQuestionBtn" onclick="nextQuestion()">السؤال التالي</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="screen" id="resultsScreen">
+            <div class="results-container">
+                <h1 class="winner-announcement" id="winnerAnnouncement">
+                    🏆 الفريق الفائز هو...! 🏆
+                </h1>
+
+                <div class="final-scores">
+                    <div class="final-score-card">
+                        <h3 id="finalTeamAName">الفريق أ</h3>
+                        <div class="final-score" id="finalTeamAScore">0</div>
+                    </div>
+                    <div class="final-score-card">
+                        <h3 id="finalTeamBName">الفريق ب</h3>
+                        <div class="final-score" id="finalTeamBScore">0</div>
+                    </div>
+                </div>
+
+                <div class="editor-actions">
+                    <button class="btn btn-primary" onclick="resetGame()">لعب مرة أخرى</button>
+                    <button class="btn btn-secondary" onclick="showEditor()">تعديل الأسئلة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Editor Screen -->
+        <div class="screen" id="editorScreen">
+            <div class="editor-container">
+                <h1 class="game-title">✏️ محرر الأسئلة</h1>
+
+                <div class="editor-tabs">
+                    <button class="editor-tab active" onclick="showEditorCategory('countries')">🌍 الدول</button>
+                    <button class="editor-tab" onclick="showEditorCategory('football')">⚽ كرة القدم</button>
+                    <button class="editor-tab" onclick="showEditorCategory('puzzles')">❓ الألغاز</button>
+                    <button class="editor-tab" onclick="showEditorCategory('speed')">🕒 السرعة</button>
+                </div>
+
+                <div class="question-form">
+                    <div class="form-group">
+                        <label for="questionTextInput">السؤال:</label>
+                        <input type="text" id="questionTextInput" placeholder="اكتب السؤال هنا...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>الخيارات:</label>
+                        <div class="options-form">
+                            <input type="text" id="option1Input" placeholder="الخيار الأول">
+                            <input type="text" id="option2Input" placeholder="الخيار الثاني">
+                            <input type="text" id="option3Input" placeholder="الخيار الثالث">
+                            <input type="text" id="option4Input" placeholder="الخيار الرابع">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="correctAnswerSelect">الإجابة الصحيحة:</label>
+                        <select id="correctAnswerSelect">
+                            <option value="0">الخيار الأول</option>
+                            <option value="1">الخيار الثاني</option>
+                            <option value="2">الخيار الثالث</option>
+                            <option value="3">الخيار الرابع</option>
+                        </select>
+                    </div>
+
+                    <div class="editor-actions">
+                        <button class="btn btn-success btn-small" onclick="saveQuestion()">حفظ السؤال</button>
+                        <button class="btn btn-primary btn-small" onclick="addNewQuestion()">سؤال جديد</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteQuestion()">حذف السؤال</button>
+                        <button class="btn btn-secondary btn-small" onclick="resetToDefault()">استعادة الافتراضي</button>
+                    </div>
+                </div>
+
+                <div class="question-list" id="questionList">
+                    <!-- Questions will be dynamically generated -->
+                </div>
+
+                <div class="editor-actions">
+                    <button class="btn btn-primary" onclick="backToGame()">العودة للعبة</button>
+                    <button class="btn btn-secondary" onclick="exportQuestions()">تصدير الأسئلة</button>
+                    <button class="btn btn-secondary" onclick="importQuestions()">استيراد الأسئلة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            currentScreen: 'intro',
+            currentTeam: 'A',
+            currentRound: 'countries',
+            currentQuestionIndex: 0,
+            teamAName: 'الفريق أ',
+            teamBName: 'الفريق ب',
+            teamAScore: 0,
+            teamBScore: 0,
+            timer: null,
+            timeLeft: 30,
+            currentQuestion: null,
+            questionStartTime: null,
+            rounds: ['countries', 'football', 'puzzles', 'speed'],
+            currentRoundIndex: 0
+        };
+
+        // Questions Database
+        let questionsDatabase = {
+            countries: [
+                {
+                    id: "country_001",
+                    question: "ما هي عاصمة فرنسا؟",
+                    options: ["باريس", "لندن", "برلين", "مدريد"],
+                    correct: 0,
+                    icon: "🌍"
+                },
+                {
+                    id: "country_002",
+                    question: "ما هي أكبر دولة في العالم من حيث المساحة؟",
+                    options: ["كندا", "الصين", "روسيا", "الولايات المتحدة"],
+                    correct: 2,
+                    icon: "🌍"
+                },
+                {
+                    id: "country_003",
+                    question: "كم عدد دول العالم؟",
+                    options: ["195", "200", "185", "210"],
+                    correct: 0,
+                    icon: "🌍"
+                },
+                {
+                    id: "country_004",
+                    question: "ما هي عاصمة اليابان؟",
+                    options: ["سيول", "بكين", "طوكيو", "بانكوك"],
+                    correct: 2,
+                    icon: "🌍"
+                }
+            ],
+            football: [
+                {
+                    id: "football_001",
+                    question: "من فاز بكأس العالم 2022؟",
+                    options: ["الأرجنتين", "فرنسا", "البرازيل", "ألمانيا"],
+                    correct: 0,
+                    icon: "⚽"
+                },
+                {
+                    id: "football_002",
+                    question: "كم عدد لاعبي كرة القدم في كل فريق؟",
+                    options: ["9", "10", "11", "12"],
+                    correct: 2,
+                    icon: "⚽"
+                },
+                {
+                    id: "football_003",
+                    question: "أين تقع كأس العالم 2026؟",
+                    options: ["أوروبا", "أمريكا الشمالية", "آسيا", "أمريكا الجنوبية"],
+                    correct: 1,
+                    icon: "⚽"
+                },
+                {
+                    id: "football_004",
+                    question: "من هو أفضل هداف في تاريخ كأس العالم؟",
+                    options: ["ميسي", "رونالدو", "مارادونا", "كلوزه"],
+                    correct: 3,
+                    icon: "⚽"
+                }
+            ],
+            puzzles: [
+                {
+                    id: "puzzle_001",
+                    question: "ما هو الشيء الذي يكسر ولا يلمس؟",
+                    options: ["الصمت", "الزجاج", "الوعد", "القلب"],
+                    correct: 0,
+                    icon: "❓"
+                },
+                {
+                    id: "puzzle_002",
+                    question: "ما هو الشيء الذي كلما أخذت منه كبر؟",
+                    options: ["الحفرة", "العلم", "العمر", "المال"],
+                    correct: 0,
+                    icon: "❓"
+                },
+                {
+                    id: "puzzle_003",
+                    question: "ما هو الشيء الذي له وجه但没有 عيون؟",
+                    options: ["الساعة", "المرآة", "الكتاب", "العملة"],
+                    correct: 0,
+                    icon: "❓"
+                },
+                {
+                    id: "puzzle_004",
+                    question: "ما هو الشيء الذي يمشي ولا لديه أقدام؟",
+                    options: ["الوقت", "الساعة", "الظل", "الغيوم"],
+                    correct: 2,
+                    icon: "❓"
+                }
+            ],
+            speed: [
+                {
+                    id: "speed_001",
+                    question: "2+2×2؟",
+                    options: ["6", "8", "4", "10"],
+                    correct: 0,
+                    icon: "🕒"
+                },
+                {
+                    id: "speed_002",
+                    question: "كم عدد أيام السنة؟",
+                    options: ["364", "365", "366", "360"],
+                    correct: 1,
+                    icon: "🕒"
+                },
+                {
+                    id: "speed_003",
+                    question: "ما هي عاصمة السعودية؟",
+                    options: ["جدة", "الرياض", "مكة", "المدينة"],
+                    correct: 1,
+                    icon: "🕒"
+                },
+                {
+                    id: "speed_004",
+                    question: "كم عدد الكواكب في المجموعة الشمسية؟",
+                    options: ["7", "8", "9", "10"],
+                    correct: 1,
+                    icon: "🕒"
+                }
+            ]
+        };
+
+        // Editor State
+        let editorState = {
+            currentCategory: 'countries',
+            currentQuestionId: null,
+            isEditing: false
+        };
+
+        // Initialize game
+        function init() {
+            loadQuestionsFromStorage();
+            showScreen('intro');
+        }
+
+        // Screen Management
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId + 'Screen').classList.add('active');
+            gameState.currentScreen = screenId;
+        }
+
+        // Game Functions
+        function startGame() {
+            gameState.teamAName = document.getElementById('teamA').value || 'الفريق أ';
+            gameState.teamBName = document.getElementById('teamB').value || 'الفريق ب';
+
+            document.getElementById('teamAName').textContent = gameState.teamAName;
+            document.getElementById('teamBName').textContent = gameState.teamBName;
+
+            showScreen('instructions');
+        }
+
+        function showInstructions() {
+            showScreen('game');
+            startNewRound();
+        }
+
+        function startNewRound() {
+            gameState.currentQuestionIndex = 0;
+            gameState.currentRound = gameState.rounds[gameState.currentRoundIndex];
+            updateRoundIndicator();
+            loadQuestion();
+        }
+
+        function updateRoundIndicator() {
+            const roundNames = {
+                'countries': 'جولة الدول',
+                'football': 'جولة كرة القدم',
+                'puzzles': 'جولة الألغاز',
+                'speed': 'جولة السرعة'
+            };
+
+            const roundIcons = {
+                'countries': '🌍',
+                'football': '⚽',
+                'puzzles': '❓',
+                'speed': '🕒'
+            };
+
+            document.getElementById('roundName').textContent = roundNames[gameState.currentRound];
+            document.getElementById('roundIcon').textContent = roundIcons[gameState.currentRound];
+        }
+
+        function loadQuestion() {
+            const questions = questionsDatabase[gameState.currentRound];
+
+            if (gameState.currentQuestionIndex >= questions.length) {
+                nextRound();
+                return;
+            }
+
+            gameState.currentQuestion = questions[gameState.currentQuestionIndex];
+            gameState.questionStartTime = Date.now();
+
+            document.getElementById('questionText').textContent = gameState.currentQuestion.question;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            gameState.currentQuestion.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(optionElement);
+            });
+
+            document.getElementById('nextQuestionBtn').classList.add('hidden');
+
+            startTimer();
+        }
+
+        function selectAnswer(answerIndex) {
+            stopTimer();
+
+            const options = document.querySelectorAll('.option');
+            const isCorrect = answerIndex === gameState.currentQuestion.correct;
+
+            options.forEach((option, index) => {
+                option.onclick = null;
+                if (index === gameState.currentQuestion.correct) {
+                    option.classList.add('correct');
+                } else if (index === answerIndex && !isCorrect) {
+                    option.classList.add('incorrect');
+                }
+            });
+
+            // Update score
+            let points = 0;
+            if (isCorrect) {
+                points = 1;
+
+                // Bonus point for quick answer (under 10 seconds)
+                const timeTaken = (Date.now() - gameState.questionStartTime) / 1000;
+                if (timeTaken < 10) {
+                    points = 2;
+                }
+
+                if (gameState.currentTeam === 'A') {
+                    gameState.teamAScore += points;
+                    document.getElementById('teamAScoreValue').textContent = gameState.teamAScore;
+                } else {
+                    gameState.teamBScore += points;
+                    document.getElementById('teamBScoreValue').textContent = gameState.teamBScore;
+                }
+            }
+
+            // Switch teams
+            gameState.currentTeam = gameState.currentTeam === 'A' ? 'B' : 'A';
+            updateTeamIndicator();
+
+            document.getElementById('nextQuestionBtn').classList.remove('hidden');
+        }
+
+        function updateTeamIndicator() {
+            const teamAScore = document.getElementById('teamAScore');
+            const teamBScore = document.getElementById('teamBScore');
+
+            if (gameState.currentTeam === 'A') {
+                teamAScore.classList.add('active');
+                teamBScore.classList.remove('active');
+            } else {
+                teamAScore.classList.remove('active');
+                teamBScore.classList.add('active');
+            }
+        }
+
+        function nextQuestion() {
+            gameState.currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function nextRound() {
+            gameState.currentRoundIndex++;
+
+            if (gameState.currentRoundIndex >= gameState.rounds.length) {
+                showResults();
+            } else {
+                startNewRound();
+            }
+        }
+
+        function showResults() {
+            showScreen('results');
+
+            document.getElementById('finalTeamAName').textContent = gameState.teamAName;
+            document.getElementById('finalTeamBName').textContent = gameState.teamBName;
+            document.getElementById('finalTeamAScore').textContent = gameState.teamAScore;
+            document.getElementById('finalTeamBScore').textContent = gameState.teamBScore;
+
+            const winnerAnnouncement = document.getElementById('winnerAnnouncement');
+            if (gameState.teamAScore > gameState.teamBScore) {
+                winnerAnnouncement.textContent = `🏆 ${gameState.teamAName} هو الفريق الفائز! 🏆`;
+            } else if (gameState.teamBScore > gameState.teamAScore) {
+                winnerAnnouncement.textContent = `🏆 ${gameState.teamBName} هو الفريق الفائز! 🏆`;
+            } else {
+                winnerAnnouncement.textContent = `🏆 تعادل! 🏆`;
+            }
+        }
+
+        function resetGame() {
+            gameState.currentTeam = 'A';
+            gameState.currentRoundIndex = 0;
+            gameState.currentQuestionIndex = 0;
+            gameState.teamAScore = 0;
+            gameState.teamBScore = 0;
+            gameState.timeLeft = 30;
+
+            document.getElementById('teamAScoreValue').textContent = '0';
+            document.getElementById('teamBScoreValue').textContent = '0';
+
+            showScreen('intro');
+        }
+
+        // Timer Functions
+        function startTimer() {
+            gameState.timeLeft = 30;
+            updateTimerDisplay();
+
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                updateTimerDisplay();
+
+                if (gameState.timeLeft <= 5) {
+                    document.getElementById('timerCircle').classList.add('warning');
+                }
+
+                if (gameState.timeLeft <= 0) {
+                    stopTimer();
+                    selectAnswer(-1); // Time's up - no answer selected
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (gameState.timer) {
+                clearInterval(gameState.timer);
+                gameState.timer = null;
+            }
+            document.getElementById('timerCircle').classList.remove('warning');
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timerText').textContent = gameState.timeLeft;
+            const progress = ((30 - gameState.timeLeft) / 30) * 360;
+            document.getElementById('timerCircle').style.setProperty('--progress', `${progress}deg`);
+        }
+
+        // Editor Functions
+        function showEditor() {
+            showScreen('editor');
+            showEditorCategory('countries');
+        }
+
+        function backToGame() {
+            if (gameState.teamAScore > 0 || gameState.teamBScore > 0) {
+                showScreen('results');
+            } else {
+                showScreen('intro');
+            }
+        }
+
+        function showEditorCategory(category) {
+            editorState.currentCategory = category;
+            editorState.isEditing = false;
+            editorState.currentQuestionId = null;
+
+            // Update tab styling
+            document.querySelectorAll('.editor-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            updateQuestionList();
+            clearQuestionForm();
+        }
+
+        function updateQuestionList() {
+            const questionList = document.getElementById('questionList');
+            const questions = questionsDatabase[editorState.currentCategory];
+
+            questionList.innerHTML = '';
+
+            questions.forEach((question, index) => {
+                const questionItem = document.createElement('div');
+                questionItem.className = 'question-item';
+                questionItem.textContent = `${index + 1}. ${question.question}`;
+                questionItem.onclick = () => loadQuestionToForm(question.id);
+                questionList.appendChild(questionItem);
+            });
+        }
+
+        function loadQuestionToForm(questionId) {
+            const questions = questionsDatabase[editorState.currentCategory];
+            const question = questions.find(q => q.id === questionId);
+
+            if (question) {
+                editorState.isEditing = true;
+                editorState.currentQuestionId = questionId;
+
+                document.getElementById('questionTextInput').value = question.question;
+                document.getElementById('option1Input').value = question.options[0];
+                document.getElementById('option2Input').value = question.options[1];
+                document.getElementById('option3Input').value = question.options[2];
+                document.getElementById('option4Input').value = question.options[3];
+                document.getElementById('correctAnswerSelect').value = question.correct;
+
+                // Update question list selection
+                document.querySelectorAll('.question-item').forEach((item, index) => {
+                    if (questions[index].id === questionId) {
+                        item.classList.add('selected');
+                    } else {
+                        item.classList.remove('selected');
+                    }
+                });
+            }
+        }
+
+        function saveQuestion() {
+            const questionText = document.getElementById('questionTextInput').value.trim();
+            const option1 = document.getElementById('option1Input').value.trim();
+            const option2 = document.getElementById('option2Input').value.trim();
+            const option3 = document.getElementById('option3Input').value.trim();
+            const option4 = document.getElementById('option4Input').value.trim();
+            const correctAnswer = parseInt(document.getElementById('correctAnswerSelect').value);
+
+            if (!questionText || !option1 || !option2 || !option3 || !option4) {
+                alert('يرجى ملء جميع الحقول!');
+                return;
+            }
+
+            const questions = questionsDatabase[editorState.currentCategory];
+
+            if (editorState.isEditing && editorState.currentQuestionId) {
+                // Update existing question
+                const questionIndex = questions.findIndex(q => q.id === editorState.currentQuestionId);
+                if (questionIndex !== -1) {
+                    questions[questionIndex] = {
+                        ...questions[questionIndex],
+                        question: questionText,
+                        options: [option1, option2, option3, option4],
+                        correct: correctAnswer
+                    };
+                }
+            } else {
+                // Add new question
+                const newQuestion = {
+                    id: `${editorState.currentCategory}_${Date.now()}`,
+                    question: questionText,
+                    options: [option1, option2, option3, option4],
+                    correct: correctAnswer,
+                    icon: questionsDatabase[editorState.currentCategory][0]?.icon || '❓'
+                };
+                questions.push(newQuestion);
+            }
+
+            saveQuestionsToStorage();
+            updateQuestionList();
+            clearQuestionForm();
+
+            alert('تم حفظ السؤال بنجاح!');
+        }
+
+        function addNewQuestion() {
+            editorState.isEditing = false;
+            editorState.currentQuestionId = null;
+            clearQuestionForm();
+
+            document.querySelectorAll('.question-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+        }
+
+        function deleteQuestion() {
+            if (!editorState.isEditing || !editorState.currentQuestionId) {
+                alert('يرجى اختيار سؤال للحذف!');
+                return;
+            }
+
+            if (confirm('هل أنت متأكد من حذف هذا السؤال؟')) {
+                const questions = questionsDatabase[editorState.currentCategory];
+                const questionIndex = questions.findIndex(q => q.id === editorState.currentQuestionId);
+
+                if (questionIndex !== -1) {
+                    questions.splice(questionIndex, 1);
+                    saveQuestionsToStorage();
+                    updateQuestionList();
+                    clearQuestionForm();
+                    alert('تم حذف السؤال بنجاح!');
+                }
+            }
+        }
+
+        function clearQuestionForm() {
+            document.getElementById('questionTextInput').value = '';
+            document.getElementById('option1Input').value = '';
+            document.getElementById('option2Input').value = '';
+            document.getElementById('option3Input').value = '';
+            document.getElementById('option4Input').value = '';
+            document.getElementById('correctAnswerSelect').value = '0';
+        }
+
+        function resetToDefault() {
+            if (confirm('هل أنت متأكد من استعادة الأسئلة الافتراضية؟ سيتم فقدان جميع التعديلات!')) {
+                questionsDatabase = getDefaultQuestions();
+                saveQuestionsToStorage();
+                updateQuestionList();
+                clearQuestionForm();
+                alert('تم استعادة الأسئلة الافتراضية بنجاح!');
+            }
+        }
+
+        function getDefaultQuestions() {
+            return {
+                countries: [
+                    {
+                        id: "country_001",
+                        question: "ما هي عاصمة فرنسا؟",
+                        options: ["باريس", "لندن", "برلين", "مدريد"],
+                        correct: 0,
+                        icon: "🌍"
+                    },
+                    {
+                        id: "country_002",
+                        question: "ما هي أكبر دولة في العالم من حيث المساحة؟",
+                        options: ["كندا", "الصين", "روسيا", "الولايات المتحدة"],
+                        correct: 2,
+                        icon: "🌍"
+                    },
+                    {
+                        id: "country_003",
+                        question: "كم عدد دول العالم؟",
+                        options: ["195", "200", "185", "210"],
+                        correct: 0,
+                        icon: "🌍"
+                    },
+                    {
+                        id: "country_004",
+                        question: "ما هي عاصمة اليابان؟",
+                        options: ["سيول", "بكين", "طوكيو", "بانكوك"],
+                        correct: 2,
+                        icon: "🌍"
+                    }
+                ],
+                football: [
+                    {
+                        id: "football_001",
+                        question: "من فاز بكأس العالم 2022؟",
+                        options: ["الأرجنتين", "فرنسا", "البرازيل", "ألمانيا"],
+                        correct: 0,
+                        icon: "⚽"
+                    },
+                    {
+                        id: "football_002",
+                        question: "كم عدد لاعبي كرة القدم في كل فريق؟",
+                        options: ["9", "10", "11", "12"],
+                        correct: 2,
+                        icon: "⚽"
+                    },
+                    {
+                        id: "football_003",
+                        question: "أين تقع كأس العالم 2026؟",
+                        options: ["أوروبا", "أمريكا الشمالية", "آسيا", "أمريكا الجنوبية"],
+                        correct: 1,
+                        icon: "⚽"
+                    },
+                    {
+                        id: "football_004",
+                        question: "من هو أفضل هداف في تاريخ كأس العالم؟",
+                        options: ["ميسي", "رونالدو", "مارادونا", "كلوزه"],
+                        correct: 3,
+                        icon: "⚽"
+                    }
+                ],
+                puzzles: [
+                    {
+                        id: "puzzle_001",
+                        question: "ما هو الشيء الذي يكسر ولا يلمس؟",
+                        options: ["الصمت", "الزجاج", "الوعد", "القلب"],
+                        correct: 0,
+                        icon: "❓"
+                    },
+                    {
+                        id: "puzzle_002",
+                        question: "ما هو الشيء الذي كلما أخذت منه كبر؟",
+                        options: ["الحفرة", "العلم", "العمر", "المال"],
+                        correct: 0,
+                        icon: "❓"
+                    },
+                    {
+                        id: "puzzle_003",
+                        question: "ما هو الشيء الذي له وجه但没有 عيون؟",
+                        options: ["الساعة", "المرآة", "الكتاب", "العملة"],
+                        correct: 0,
+                        icon: "❓"
+                    },
+                    {
+                        id: "puzzle_004",
+                        question: "ما هو الشيء الذي يمشي ولا لديه أقدام؟",
+                        options: ["الوقت", "الساعة", "الظل", "الغيوم"],
+                        correct: 2,
+                        icon: "❓"
+                    }
+                ],
+                speed: [
+                    {
+                        id: "speed_001",
+                        question: "2+2×2؟",
+                        options: ["6", "8", "4", "10"],
+                        correct: 0,
+                        icon: "🕒"
+                    },
+                    {
+                        id: "speed_002",
+                        question: "كم عدد أيام السنة؟",
+                        options: ["364", "365", "366", "360"],
+                        correct: 1,
+                        icon: "🕒"
+                    },
+                    {
+                        id: "speed_003",
+                        question: "ما هي عاصمة السعودية؟",
+                        options: ["جدة", "الرياض", "مكة", "المدينة"],
+                        correct: 1,
+                        icon: "🕒"
+                    },
+                    {
+                        id: "speed_004",
+                        question: "كم عدد الكواكب في المجموعة الشمسية؟",
+                        options: ["7", "8", "9", "10"],
+                        correct: 1,
+                        icon: "🕒"
+                    }
+                ]
+            };
+        }
+
+        // Storage Functions
+        function saveQuestionsToStorage() {
+            localStorage.setItem('triviaQuestions', JSON.stringify(questionsDatabase));
+        }
+
+        function loadQuestionsFromStorage() {
+            const stored = localStorage.getItem('triviaQuestions');
+            if (stored) {
+                try {
+                    questionsDatabase = JSON.parse(stored);
+                } catch (e) {
+                    console.error('Error loading questions from storage:', e);
+                }
+            }
+        }
+
+        function exportQuestions() {
+            const dataStr = JSON.stringify(questionsDatabase, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'trivia_questions.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importQuestions() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const imported = JSON.parse(e.target.result);
+                            if (confirm('هل أنت متأكد من استيراد هذه الأسئلة؟ سيتم استبدال الأسئلة الحالية!')) {
+                                questionsDatabase = imported;
+                                saveQuestionsToStorage();
+                                updateQuestionList();
+                                alert('تم استيراد الأسئلة بنجاح!');
+                            }
+                        } catch (error) {
+                            alert('خطأ في قراءة الملف!');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        // Initialize the game when page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
