@@ -66,10 +66,20 @@ The game includes a built-in question editor accessible via the "تعديل ال
 
 ```
 Arabic_Trivia/
-├── index.html          # Complete game (single file)
+├── index.html          # Main HTML structure and layout
+├── styles.css          # All CSS styling and animations
+├── game.js             # Game logic and functionality
+├── questions.js        # Questions database and management
 ├── README.md           # This documentation
 └── .gitignore          # Git configuration
 ```
+
+### File Descriptions
+
+- **index.html**: Clean HTML structure with semantic markup and accessibility features
+- **styles.css**: Complete styling system with responsive design and animations
+- **game.js**: Core game logic, state management, and user interactions
+- **questions.js**: Question database with default questions and management functions
 
 ## 🔧 Deployment
 
