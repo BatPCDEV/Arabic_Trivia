@@ -6,12 +6,36 @@
 
 body {
     font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background:
+        radial-gradient(circle at 20% 80%, rgba(255, 94, 98, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 154, 0, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(255, 206, 84, 0.2) 0%, transparent 50%),
+        linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     overflow-x: hidden;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="fire"><stop offset="0%" stop-color="%23FFD700"/><stop offset="50%" stop-color="%23FFA500"/><stop offset="100%" stop-color="%23FF6B6B" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="2" fill="url(%23fire)"/></svg>');
+    background-size: 100px 100px;
+    animation: fireBackground 20s linear infinite;
+    opacity: 0.1;
+    z-index: -1;
+}
+
+@keyframes fireBackground {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(-100px) rotate(360deg); }
 }
 
 .game-container {
