@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الفرق – معلومات ودول وكرة قدم!</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Edit Button -->
+        <button class="edit-btn" onclick="showEditor()" id="editBtn">تعديل الأسئلة</button>
+
+        <!-- Introduction Screen -->
+        <div class="screen active" id="introScreen">
+            <h1 class="game-title">🎮 تحدي الفرق 🎮</h1>
+            <p class="subtitle">معلومات ودول وكرة قدم!</p>
+
+            <div class="team-inputs">
+                <div class="team-input">
+                    <label for="teamA">اسم الفريق الأول:</label>
+                    <input type="text" id="teamA" placeholder="الفريق أ" value="الفريق أ">
+                </div>
+                <div class="team-input">
+                    <label for="teamB">اسم الفريق الثاني:</label>
+                    <input type="text" id="teamB" placeholder="الفريق ب" value="الفريق ب">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="startGame()">ابدأ اللعب</button>
+        </div>
+
+        <!-- Instructions Screen -->
+        <div class="screen" id="instructionsScreen">
+            <h1 class="game-title">📜 كيفية اللعب</h1>
+
+            <div class="instructions">
+                <h2>قواعد اللعبة:</h2>
+                <ul>
+                    <li>تعاونوا كفريق للإجابة على كل سؤال معاً!</li>
+                    <li>كل سؤال له 30 ثانية للإجابة</li>
+                    <li>الجواب الصحيح يعطي فريقك نقطة واحدة</li>
+                    <li>الإجابة السريعة (أقل من 10 ثوانٍ) تعطي نقطة إضافية</li>
+                    <li>الفريق الذي يحصل على أعلى نقاط يفوز!</li>
+                    <li>ستكون هناك 4 جولات: الدول 🌍، كرة القدم ⚽، الألغاز ❓، والسرعة 🕒</li>
+                </ul>
+            </div>
+
+            <button class="btn btn-success" onclick="showInstructions()">متابعة</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="screen" id="gameScreen">
+            <div class="round-indicator" id="roundIndicator">
+                <span id="roundIcon">🌍</span>
+                <span id="roundName">جولة الدول</span>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer-circle" id="timerCircle" style="--progress: 0deg;">
+                    <span id="timerText">30</span>
+                </div>
+            </div>
+
+            <div class="score-board">
+                <div class="team-score active" id="teamAScore">
+                    <h3 id="teamAName">الفريق أ</h3>
+                    <div class="score" id="teamAScoreValue">0</div>
+                </div>
+                <div class="team-score" id="teamBScore">
+                    <h3 id="teamBName">الفريق ب</h3>
+                    <div class="score" id="teamBScoreValue">0</div>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-text" id="questionText">
+                    loading question...
+                </div>
+                <div class="options-container" id="optionsContainer">
+                    <!-- Options will be dynamically generated -->
+                </div>
+            </div>
+
+            <button class="btn btn-warning hidden" id="nextQuestionBtn" onclick="nextQuestion()">السؤال التالي</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="screen" id="resultsScreen">
+            <div class="results-container">
+                <h1 class="winner-announcement" id="winnerAnnouncement">
+                    🏆 الفريق الفائز هو...! 🏆
+                </h1>
+
+                <div class="final-scores">
+                    <div class="final-score-card leaderboard-entry" id="teamALeaderboard">
+                        <h3 id="finalTeamAName">الفريق أ</h3>
+                        <div class="final-score" id="finalTeamAScore">0</div>
+                        <div class="rank-badge" id="teamARank"></div>
+                    </div>
+                    <div class="final-score-card leaderboard-entry" id="teamBLeaderboard">
+                        <h3 id="finalTeamBName">الفريق ب</h3>
+                        <div class="final-score" id="finalTeamBScore">0</div>
+                        <div class="rank-badge" id="teamBRank"></div>
+                    </div>
+                </div>
+
+                <div class="game-stats" id="gameStats">
+                    <h3>📊 إحصائيات اللعبة</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">إجابات صحيحة:</span>
+                            <span class="stat-value" id="correctAnswers">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">سرعة المتوسط:</span>
+                            <span class="stat-value" id="averageTime">0 ثانية</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">أفضل جولة:</span>
+                            <span class="stat-value" id="bestRound">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">إجابات سريعة:</span>
+                            <span class="stat-value" id="quickAnswers">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="leaderboard-section" id="leaderboardSection">
+                    <h3>🏆 لوحة الصدارة</h3>
+                    <div class="leaderboard-list" id="leaderboardList">
+                        <!-- Leaderboard entries will be added dynamically -->
+                    </div>
+                </div>
+
+                <div class="editor-actions">
+                    <button class="btn btn-primary" onclick="resetGame()">لعب مرة أخرى</button>
+                    <button class="btn btn-success" onclick="saveToLeaderboard()">حفظ النتيجة</button>
+                    <button class="btn btn-secondary" onclick="showEditor()">تعديل الأسئلة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Editor Screen -->
+        <div class="screen" id="editorScreen">
+            <div class="editor-container">
+                <h1 class="game-title">✏️ محرر الأسئلة</h1>
+
+                <div class="editor-tabs">
+                    <button class="editor-tab active" onclick="showEditorCategory('countries')">🌍 الدول</button>
+                    <button class="editor-tab" onclick="showEditorCategory('football')">⚽ كرة القدم</button>
+                    <button class="editor-tab" onclick="showEditorCategory('puzzles')">❓ الألغاز</button>
+                    <button class="editor-tab" onclick="showEditorCategory('speed')">🕒 السرعة</button>
+                </div>
+
+                <div class="question-form">
+                    <div class="form-group">
+                        <label for="questionTextInput">السؤال:</label>
+                        <input type="text" id="questionTextInput" placeholder="اكتب السؤال هنا...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>الخيارات:</label>
+                        <div class="options-form">
+                            <input type="text" id="option1Input" placeholder="الخيار الأول">
+                            <input type="text" id="option2Input" placeholder="الخيار الثاني">
+                            <input type="text" id="option3Input" placeholder="الخيار الثالث">
+                            <input type="text" id="option4Input" placeholder="الخيار الرابع">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="correctAnswerSelect">الإجابة الصحيحة:</label>
+                        <select id="correctAnswerSelect">
+                            <option value="0">الخيار الأول</option>
+                            <option value="1">الخيار الثاني</option>
+                            <option value="2">الخيار الثالث</option>
+                            <option value="3">الخيار الرابع</option>
+                        </select>
+                    </div>
+
+                    <div class="editor-actions">
+                        <button class="btn btn-success btn-small" onclick="saveQuestion()">حفظ السؤال</button>
+                        <button class="btn btn-primary btn-small" onclick="addNewQuestion()">سؤال جديد</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteQuestion()">حذف السؤال</button>
+                        <button class="btn btn-secondary btn-small" onclick="resetToDefault()">استعادة الافتراضي</button>
+                    </div>
+                </div>
+
+                <div class="question-list" id="questionList">
+                    <!-- Questions will be dynamically generated -->
+                </div>
+
+                <div class="editor-actions">
+                    <button class="btn btn-primary" onclick="backToGame()">العودة للعبة</button>
+                    <button class="btn btn-secondary" onclick="exportQuestions()">تصدير الأسئلة</button>
+                    <button class="btn btn-secondary" onclick="importQuestions()">استيراد الأسئلة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load external JavaScript files -->
+    <script src="questions.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
