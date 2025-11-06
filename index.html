@@ -93,18 +93,50 @@
                 </h1>
 
                 <div class="final-scores">
-                    <div class="final-score-card">
+                    <div class="final-score-card leaderboard-entry" id="teamALeaderboard">
                         <h3 id="finalTeamAName">الفريق أ</h3>
                         <div class="final-score" id="finalTeamAScore">0</div>
+                        <div class="rank-badge" id="teamARank"></div>
                     </div>
-                    <div class="final-score-card">
+                    <div class="final-score-card leaderboard-entry" id="teamBLeaderboard">
                         <h3 id="finalTeamBName">الفريق ب</h3>
                         <div class="final-score" id="finalTeamBScore">0</div>
+                        <div class="rank-badge" id="teamBRank"></div>
+                    </div>
+                </div>
+
+                <div class="game-stats" id="gameStats">
+                    <h3>📊 إحصائيات اللعبة</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">إجابات صحيحة:</span>
+                            <span class="stat-value" id="correctAnswers">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">سرعة المتوسط:</span>
+                            <span class="stat-value" id="averageTime">0 ثانية</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">أفضل جولة:</span>
+                            <span class="stat-value" id="bestRound">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">إجابات سريعة:</span>
+                            <span class="stat-value" id="quickAnswers">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="leaderboard-section" id="leaderboardSection">
+                    <h3>🏆 لوحة الصدارة</h3>
+                    <div class="leaderboard-list" id="leaderboardList">
+                        <!-- Leaderboard entries will be added dynamically -->
                     </div>
                 </div>
 
                 <div class="editor-actions">
                     <button class="btn btn-primary" onclick="resetGame()">لعب مرة أخرى</button>
+                    <button class="btn btn-success" onclick="saveToLeaderboard()">حفظ النتيجة</button>
                     <button class="btn btn-secondary" onclick="showEditor()">تعديل الأسئلة</button>
                 </div>
             </div>
