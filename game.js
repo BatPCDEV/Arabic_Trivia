@@ -723,9 +723,13 @@ function updateTeamIndicator() {
     }
 }
 
-// Enhanced Results with Celebration
+// Enhanced Results with Celebration and Leaderboard
 function showResults() {
     showScreen('results');
+
+    const winnerTeam = gameState.teamAScore > gameState.teamBScore ? gameState.teamAName :
+                      gameState.teamBScore > gameState.teamAScore ? gameState.teamBName : null;
+    const winnerScore = Math.max(gameState.teamAScore, gameState.teamBScore);
 
     document.getElementById('finalTeamAName').textContent = gameState.teamAName;
     document.getElementById('finalTeamBName').textContent = gameState.teamBName;
@@ -734,19 +738,128 @@ function showResults() {
 
     const winnerAnnouncement = document.getElementById('winnerAnnouncement');
 
+    // Update leaderboard entries
+    updateLeaderboardDisplay();
+
+    // Update game statistics
+    updateGameStatistics();
+
     if (gameState.teamAScore > gameState.teamBScore) {
         winnerAnnouncement.textContent = `🏆 ${gameState.teamAName} هو الفريق الفائز! 🏆`;
         particleSystem.createCelebration('فوز مذهل! 🎊');
+        updateTeamRanking('teamALeaderboard', 'teamARank', 1);
+        updateTeamRanking('teamBLeaderboard', 'teamBRank', 2);
     } else if (gameState.teamBScore > gameState.teamAScore) {
         winnerAnnouncement.textContent = `🏆 ${gameState.teamBName} هو الفريق الفائز! 🏆`;
         particleSystem.createCelebration('فوز رائع! 🎊');
+        updateTeamRanking('teamALeaderboard', 'teamARank', 2);
+        updateTeamRanking('teamBLeaderboard', 'teamBRank', 1);
     } else {
         winnerAnnouncement.textContent = `🏆 تعادل! 🏆`;
         particleSystem.createCelebration('متساويون! 🤝');
+        updateTeamRanking('teamALeaderboard', 'teamARank', 0);
+        updateTeamRanking('teamBLeaderboard', 'teamBRank', 0);
     }
 
     // Create celebration particles for the end of game
     particleSystem.createParticles('particle', 20);
+}
+
+function updateTeamRanking(elementId, badgeId, rank) {
+    const element = document.getElementById(elementId);
+    const badge = document.getElementById(badgeId);
+
+    element.classList.remove('rank-1', 'rank-2', 'rank-3');
+    badge.classList.remove('rank-1', 'rank-2', 'rank-3');
+
+    if (rank > 0) {
+        element.classList.add(`rank-${rank}`);
+        badge.textContent = rank;
+        badge.classList.add(`rank-${rank}`);
+    } else {
+        badge.textContent = '=';
+    }
+}
+
+function updateGameStatistics() {
+    const averageTime = gameState.totalAnswers > 0 ?
+        Math.round(gameState.totalTime / gameState.totalAnswers) : 0;
+
+    const bestRound = Object.keys(gameState.roundScores).reduce((best, round) => {
+        const bestScore = Math.max(gameState.roundScores[best].A, gameState.roundScores[best].B);
+        const currentScore = Math.max(gameState.roundScores[round].A, gameState.roundScores[round].B);
+        return currentScore > bestScore ? round : best;
+    }, 'countries');
+
+    const roundNames = {
+        'countries': 'الدول 🌍',
+        'football': 'كرة القدم ⚽',
+        'puzzles': 'الألغاز ❓',
+        'speed': 'السرعة 🕒'
+    };
+
+    document.getElementById('correctAnswers').textContent = gameState.correctAnswers;
+    document.getElementById('averageTime').textContent = `${averageTime} ثانية`;
+    document.getElementById('bestRound').textContent = roundNames[bestRound];
+    document.getElementById('quickAnswers').textContent = gameState.quickAnswers;
+}
+
+function updateLeaderboardDisplay() {
+    const leaderboardList = document.getElementById('leaderboardList');
+    const topEntries = leaderboardManager.getTopEntries(5);
+
+    leaderboardList.innerHTML = '';
+
+    if (topEntries.length === 0) {
+        leaderboardList.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">لا توجد نتائج محفوظة بعد</div>';
+        return;
+    }
+
+    topEntries.forEach((entry, index) => {
+        const leaderboardEntry = document.createElement('div');
+        leaderboardEntry.className = 'leaderboard-entry-item leaderboard-entry';
+        leaderboardEntry.style.animationDelay = `${index * 0.1}s`;
+
+        const rankColors = ['#FFD700', '#C0C0C0', '#CD7F32', '#666', '#999'];
+        const rankColor = rankColors[index] || '#999';
+
+        leaderboardEntry.innerHTML = `
+            <div class="leaderboard-rank" style="background: ${rankColor}">
+                ${index + 1}
+            </div>
+            <div class="leaderboard-info">
+                <div class="leaderboard-name">${entry.teamName}</div>
+                <div class="leaderboard-details">
+                    ${entry.stats?.correctAnswers || 0} إجابات صحيحة • ${entry.date}
+                </div>
+            </div>
+            <div class="leaderboard-score">${entry.score}</div>
+        `;
+
+        leaderboardList.appendChild(leaderboardEntry);
+    });
+}
+
+function saveToLeaderboard() {
+    const winnerTeam = gameState.teamAScore > gameState.teamBScore ? gameState.teamAName :
+                      gameState.teamBScore > gameState.teamAScore ? gameState.teamBName :
+                      `${gameState.teamAName} & ${gameState.teamBName}`;
+
+    const winnerScore = Math.max(gameState.teamAScore, gameState.teamBScore);
+
+    const stats = {
+        correctAnswers: gameState.correctAnswers,
+        totalAnswers: gameState.totalAnswers,
+        quickAnswers: gameState.quickAnswers,
+        averageTime: gameState.totalAnswers > 0 ?
+            Math.round(gameState.totalTime / gameState.totalAnswers) : 0,
+        rounds: gameState.roundScores
+    };
+
+    leaderboardManager.addEntry(winnerTeam, winnerScore, stats);
+    updateLeaderboardDisplay();
+
+    particleSystem.createCelebration('تم الحفظ بنجاح! 💾');
 }
 
 // Enhanced Title Animation
