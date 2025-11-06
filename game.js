@@ -651,12 +651,17 @@ function updateTimerDisplay() {
     }
 }
 
-// Enhanced Answer Selection with Particles
+// Enhanced Answer Selection with Particles and Stats Tracking
 function selectAnswer(answerIndex) {
     stopTimer();
 
     const options = document.querySelectorAll('.option');
     const isCorrect = answerIndex === gameState.currentQuestion.correct;
+
+    // Track answer statistics
+    gameState.totalAnswers++;
+    const timeTaken = (Date.now() - gameState.questionStartTime) / 1000;
+    gameState.totalTime += timeTaken;
 
     const selectedOption = options[answerIndex >= 0 ? answerIndex : 0];
     const rect = selectedOption.getBoundingClientRect();
@@ -674,15 +679,17 @@ function selectAnswer(answerIndex) {
         }
     });
 
-    // Update score
+    // Update score and track statistics
     let points = 0;
     if (isCorrect) {
         points = 1;
+        gameState.correctAnswers++;
+        gameState.roundScores[gameState.currentRound][gameState.currentTeam] += points;
 
         // Bonus point for quick answer (under 10 seconds)
-        const timeTaken = (Date.now() - gameState.questionStartTime) / 1000;
         if (timeTaken < 10) {
             points = 2;
+            gameState.quickAnswers++;
             particleSystem.createCelebration('إجابة سريعة! ⚡');
         }
 
