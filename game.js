@@ -24,7 +24,8 @@ let gameState = {
         football: { A: 0, B: 0 },
         puzzles: { A: 0, B: 0 },
         speed: { A: 0, B: 0 }
-    }
+    },
+    inputLocked: false
 };
 
 // Leaderboard System
@@ -139,6 +140,7 @@ function loadQuestion() {
 
     gameState.currentQuestion = questions[gameState.currentQuestionIndex];
     gameState.questionStartTime = Date.now();
+    gameState.inputLocked = false;
 
     document.getElementById('questionText').textContent = gameState.currentQuestion.question;
 
@@ -148,8 +150,13 @@ function loadQuestion() {
     gameState.currentQuestion.options.forEach((option, index) => {
         const optionElement = document.createElement('div');
         optionElement.className = 'option';
-        optionElement.textContent = option;
-        optionElement.onclick = () => selectAnswer(index);
+        const span = document.createElement('span');
+        span.textContent = option;
+        optionElement.appendChild(span);
+        optionElement.onclick = () => {
+            if (gameState.inputLocked) return;
+            selectAnswer(index);
+        };
         optionsContainer.appendChild(optionElement);
     });
 
@@ -160,6 +167,8 @@ function loadQuestion() {
 
 function selectAnswer(answerIndex) {
     stopTimer();
+    if (gameState.inputLocked) return;
+    gameState.inputLocked = true;
 
     const options = document.querySelectorAll('.option');
     const isCorrect = answerIndex === gameState.currentQuestion.correct;
@@ -168,29 +177,46 @@ function selectAnswer(answerIndex) {
         option.onclick = null;
         if (index === gameState.currentQuestion.correct) {
             option.classList.add('correct');
+            // Create explosion particles for correct answer
+            const selectedOption = options[answerIndex >= 0 ? answerIndex : 0];
+            if (selectedOption) {
+                const rect = selectedOption.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                particleSystem.createParticles('explosion', 12, centerX, centerY);
+            }
         } else if (index === answerIndex && !isCorrect) {
             option.classList.add('incorrect');
         }
     });
 
-    // Update score
+    // Update score and track statistics
     let points = 0;
     if (isCorrect) {
         points = 1;
+        gameState.correctAnswers++;
+        gameState.roundScores[gameState.currentRound][gameState.currentTeam] += points;
 
         // Bonus point for quick answer (under 10 seconds)
         const timeTaken = (Date.now() - gameState.questionStartTime) / 1000;
         if (timeTaken < 10) {
             points = 2;
+            gameState.quickAnswers++;
+            particleSystem.createCelebration('إجابة سريعة! ⚡');
         }
 
         if (gameState.currentTeam === 'A') {
             gameState.teamAScore += points;
-            document.getElementById('teamAScoreValue').textContent = gameState.teamAScore;
+            updateScore('A', points);
         } else {
             gameState.teamBScore += points;
-            document.getElementById('teamBScoreValue').textContent = gameState.teamBScore;
+            updateScore('B', points);
         }
+
+        // Create celebration particles
+        particleSystem.createParticles('particle', 8);
+    } else {
+        particleSystem.createCelebration('حظاً أوفر في المرة القادمة! 💪');
     }
 
     // Switch teams
@@ -207,9 +233,11 @@ function updateTeamIndicator() {
     if (gameState.currentTeam === 'A') {
         teamAScore.classList.add('active');
         teamBScore.classList.remove('active');
+        particleSystem.createFireEffect(teamAScore);
     } else {
         teamAScore.classList.remove('active');
         teamBScore.classList.add('active');
+        particleSystem.createFireEffect(teamBScore);
     }
 }
 
@@ -231,40 +259,159 @@ function nextRound() {
 function showResults() {
     showScreen('results');
 
+    const winnerTeam = gameState.teamAScore > gameState.teamBScore ? gameState.teamAName :
+                      gameState.teamBScore > gameState.teamAScore ? gameState.teamBName : null;
+    const winnerScore = Math.max(gameState.teamAScore, gameState.teamBScore);
+
     document.getElementById('finalTeamAName').textContent = gameState.teamAName;
     document.getElementById('finalTeamBName').textContent = gameState.teamBName;
     document.getElementById('finalTeamAScore').textContent = gameState.teamAScore;
     document.getElementById('finalTeamBScore').textContent = gameState.teamBScore;
 
     const winnerAnnouncement = document.getElementById('winnerAnnouncement');
+
+    // Update leaderboard entries
+    updateLeaderboardDisplay();
+
+    // Update game statistics
+    updateGameStatistics();
+
     if (gameState.teamAScore > gameState.teamBScore) {
         winnerAnnouncement.textContent = `🏆 ${gameState.teamAName} هو الفريق الفائز! 🏆`;
+        particleSystem.createCelebration('فوز مذهل! 🎊');
+        updateTeamRanking('teamALeaderboard', 'teamARank', 1);
+        updateTeamRanking('teamBLeaderboard', 'teamBRank', 2);
     } else if (gameState.teamBScore > gameState.teamAScore) {
         winnerAnnouncement.textContent = `🏆 ${gameState.teamBName} هو الفريق الفائز! 🏆`;
+        particleSystem.createCelebration('فوز رائع! 🎊');
+        updateTeamRanking('teamALeaderboard', 'teamARank', 2);
+        updateTeamRanking('teamBLeaderboard', 'teamBRank', 1);
     } else {
         winnerAnnouncement.textContent = `🏆 تعادل! 🏆`;
+        particleSystem.createCelebration('متساويون! 🤝');
+        updateTeamRanking('teamALeaderboard', 'teamARank', 0);
+        updateTeamRanking('teamBLeaderboard', 'teamBRank', 0);
+    }
+
+    // Create celebration particles for the end of game
+    particleSystem.createParticles('particle', 20);
+}
+
+function updateTeamRanking(elementId, badgeId, rank) {
+    const element = document.getElementById(elementId);
+    const badge = document.getElementById(badgeId);
+
+    element.classList.remove('rank-1', 'rank-2', 'rank-3');
+    badge.classList.remove('rank-1', 'rank-2', 'rank-3');
+
+    if (rank > 0) {
+        element.classList.add(`rank-${rank}`);
+        badge.textContent = rank;
+        badge.classList.add(`rank-${rank}`);
+    } else {
+        badge.textContent = '=';
     }
 }
 
-function resetGame() {
-    gameState.currentTeam = 'A';
-    gameState.currentRoundIndex = 0;
-    gameState.currentQuestionIndex = 0;
-    gameState.teamAScore = 0;
-    gameState.teamBScore = 0;
-    gameState.timeLeft = 30;
+function updateGameStatistics() {
+    const averageTime = gameState.totalAnswers > 0 ?
+        Math.round(gameState.totalTime / gameState.totalAnswers) : 0;
 
-    document.getElementById('teamAScoreValue').textContent = '0';
-    document.getElementById('teamBScoreValue').textContent = '0';
+    const bestRound = Object.keys(gameState.roundScores).reduce((best, round) => {
+        const bestScore = Math.max(gameState.roundScores[best].A, gameState.roundScores[best].B);
+        const currentScore = Math.max(gameState.roundScores[round].A, gameState.roundScores[round].B);
+        return currentScore > bestScore ? round : best;
+    }, 'countries');
 
-    showScreen('intro');
+    const roundNames = {
+        'countries': 'الدول 🌍',
+        'football': 'كرة القدم ⚽',
+        'puzzles': 'الألغاز ❓',
+        'speed': 'السرعة 🕒'
+    };
+
+    document.getElementById('correctAnswers').textContent = gameState.correctAnswers;
+    document.getElementById('averageTime').textContent = `${averageTime} ثانية`;
+    document.getElementById('bestRound').textContent = roundNames[bestRound];
+    document.getElementById('quickAnswers').textContent = gameState.quickAnswers;
 }
+
+function updateLeaderboardDisplay() {
+    const leaderboardList = document.getElementById('leaderboardList');
+    const topEntries = leaderboardManager.getTopEntries(5);
+
+    leaderboardList.innerHTML = '';
+
+    if (topEntries.length === 0) {
+        leaderboardList.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">لا توجد نتائج محفوظة بعد</div>';
+        return;
+    }
+
+    topEntries.forEach((entry, index) => {
+        const leaderboardEntry = document.createElement('div');
+        leaderboardEntry.className = 'leaderboard-entry-item leaderboard-entry';
+        leaderboardEntry.style.animationDelay = `${index * 0.1}s`;
+
+        const rankColors = ['#FFD700', '#C0C0C0', '#CD7F32', '#666', '#999'];
+        const rankColor = rankColors[index] || '#999';
+
+        leaderboardEntry.innerHTML = `
+            <div class="leaderboard-rank" style="background: ${rankColor}">
+                ${index + 1}
+            </div>
+            <div class="leaderboard-info">
+                <div class="leaderboard-name">${entry.teamName}</div>
+                <div class="leaderboard-details">
+                    ${entry.stats?.correctAnswers || 0} إجابات صحيحة • ${entry.date}
+                </div>
+            </div>
+            <div class="leaderboard-score">${entry.score}</div>
+        `;
+
+        leaderboardList.appendChild(leaderboardEntry);
+    });
+}
+
+function saveToLeaderboard() {
+    const winnerTeam = gameState.teamAScore > gameState.teamBScore ? gameState.teamAName :
+                      gameState.teamBScore > gameState.teamAScore ? gameState.teamBName :
+                      `${gameState.teamAName} & ${gameState.teamBName}`;
+
+    const winnerScore = Math.max(gameState.teamAScore, gameState.teamBScore);
+
+    const stats = {
+        correctAnswers: gameState.correctAnswers,
+        totalAnswers: gameState.totalAnswers,
+        quickAnswers: gameState.quickAnswers,
+        averageTime: gameState.totalAnswers > 0 ?
+            Math.round(gameState.totalTime / gameState.totalAnswers) : 0,
+        rounds: gameState.roundScores
+    };
+
+    leaderboardManager.addEntry(winnerTeam, winnerScore, stats);
+    updateLeaderboardDisplay();
+
+    particleSystem.createCelebration('تم الحفظ بنجاح! 💾');
+}
+
+// Enhanced Title Animation
+function enhanceTitleAnimations() {
+    const titles = document.querySelectorAll('.game-title');
+    titles.forEach(title => {
+        title.setAttribute('data-text', title.textContent);
+    });
+}
+
+// Game Stability Improvements
 
 // Timer Functions
 function startTimer() {
     gameState.timeLeft = 30;
     updateTimerDisplay();
-
+    if (gameState.timer) {
+        clearInterval(gameState.timer);
+        gameState.timer = null;
+    }
     gameState.timer = setInterval(() => {
         gameState.timeLeft--;
         updateTimerDisplay();
@@ -275,7 +422,9 @@ function startTimer() {
 
         if (gameState.timeLeft <= 0) {
             stopTimer();
-            selectAnswer(-1); // Time's up - no answer selected
+            if (!gameState.inputLocked) {
+                selectAnswer(-1); // Time's up - no answer selected
+            }
         }
     }, 1000);
 }
@@ -292,6 +441,18 @@ function updateTimerDisplay() {
     document.getElementById('timerText').textContent = gameState.timeLeft;
     const progress = ((30 - gameState.timeLeft) / 30) * 360;
     document.getElementById('timerCircle').style.setProperty('--progress', `${progress}deg`);
+
+    const timerElement = document.getElementById('timerCircle');
+
+    if (gameState.timeLeft <= 5) {
+        timerElement.classList.add('warning');
+        // Add fire particles for urgency
+        if (gameState.timeLeft % 2 === 0) {
+            particleSystem.createFireEffect(timerElement);
+        }
+    } else {
+        timerElement.classList.remove('warning');
+    }
 }
 
 // Editor Functions
@@ -308,7 +469,7 @@ function backToGame() {
     }
 }
 
-function showEditorCategory(category) {
+function showEditorCategory(category, el) {
     editorState.currentCategory = category;
     editorState.isEditing = false;
     editorState.currentQuestionId = null;
@@ -317,7 +478,9 @@ function showEditorCategory(category) {
     document.querySelectorAll('.editor-tab').forEach(tab => {
         tab.classList.remove('active');
     });
-    event.target.classList.add('active');
+    if (el) {
+        el.classList.add('active');
+    }
 
     updateQuestionList();
     clearQuestionForm();
@@ -521,9 +684,14 @@ class ParticleSystem {
 
     init() {
         if (!this.particleContainer) {
-            this.particleContainer = document.createElement('div');
-            this.particleContainer.className = 'particle-container';
-            document.body.appendChild(this.particleContainer);
+            // Reuse existing particle layer if present
+            this.particleContainer = document.getElementById('particleLayer');
+            if (!this.particleContainer) {
+                this.particleContainer = document.createElement('div');
+                this.particleContainer.className = 'particle-container';
+                this.particleContainer.id = 'particleLayer';
+                document.body.appendChild(this.particleContainer);
+            }
         }
     }
 
@@ -590,129 +758,7 @@ class ParticleSystem {
 }
 
 const particleSystem = new ParticleSystem();
-
-// Enhanced Screen Management
-function showScreen(screenId) {
-    const currentScreen = document.querySelector('.screen.active');
-    const nextScreen = document.getElementById(screenId + 'Screen');
-
-    if (currentScreen && currentScreen.id !== screenId + 'Screen') {
-        currentScreen.classList.remove('active');
-        currentScreen.classList.add('exit-left');
-
-        setTimeout(() => {
-            currentScreen.classList.remove('exit-left');
-            currentScreen.style.display = 'none';
-        }, 300);
-    }
-
-    nextScreen.style.display = 'block';
-    setTimeout(() => {
-        nextScreen.classList.add('active');
-    }, 50);
-
-    gameState.currentScreen = screenId;
-}
-
-// Enhanced Score Update with Animation
-function updateScore(team, points) {
-    const scoreElement = document.getElementById(`team${team}ScoreValue`);
-    const currentScore = team === 'A' ? gameState.teamAScore : gameState.teamBScore;
-
-    scoreElement.classList.add('updating');
-    particleSystem.createFireEffect(scoreElement);
-
-    setTimeout(() => {
-        scoreElement.textContent = currentScore;
-        scoreElement.classList.remove('updating');
-    }, 400);
-
-    if (points > 1) {
-        particleSystem.createCelebration(`+${points} نقطة! 🎉`);
-    }
-}
-
-// Enhanced Timer with Fire Effects
-function updateTimerDisplay() {
-    document.getElementById('timerText').textContent = gameState.timeLeft;
-    const progress = ((30 - gameState.timeLeft) / 30) * 360;
-    document.getElementById('timerCircle').style.setProperty('--progress', `${progress}deg`);
-
-    const timerElement = document.getElementById('timerCircle');
-
-    if (gameState.timeLeft <= 5) {
-        timerElement.classList.add('warning');
-        // Add fire particles for urgency
-        if (gameState.timeLeft % 2 === 0) {
-            particleSystem.createFireEffect(timerElement);
-        }
-    } else {
-        timerElement.classList.remove('warning');
-    }
-}
-
-// Enhanced Answer Selection with Particles and Stats Tracking
-function selectAnswer(answerIndex) {
-    stopTimer();
-
-    const options = document.querySelectorAll('.option');
-    const isCorrect = answerIndex === gameState.currentQuestion.correct;
-
-    // Track answer statistics
-    gameState.totalAnswers++;
-    const timeTaken = (Date.now() - gameState.questionStartTime) / 1000;
-    gameState.totalTime += timeTaken;
-
-    const selectedOption = options[answerIndex >= 0 ? answerIndex : 0];
-    const rect = selectedOption.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    options.forEach((option, index) => {
-        option.onclick = null;
-        if (index === gameState.currentQuestion.correct) {
-            option.classList.add('correct');
-            // Create explosion particles for correct answer
-            particleSystem.createParticles('explosion', 12, centerX, centerY);
-        } else if (index === answerIndex && !isCorrect) {
-            option.classList.add('incorrect');
-        }
-    });
-
-    // Update score and track statistics
-    let points = 0;
-    if (isCorrect) {
-        points = 1;
-        gameState.correctAnswers++;
-        gameState.roundScores[gameState.currentRound][gameState.currentTeam] += points;
-
-        // Bonus point for quick answer (under 10 seconds)
-        if (timeTaken < 10) {
-            points = 2;
-            gameState.quickAnswers++;
-            particleSystem.createCelebration('إجابة سريعة! ⚡');
-        }
-
-        if (gameState.currentTeam === 'A') {
-            gameState.teamAScore += points;
-            updateScore('A', points);
-        } else {
-            gameState.teamBScore += points;
-            updateScore('B', points);
-        }
-
-        // Create celebration particles
-        particleSystem.createParticles('particle', 8);
-    } else {
-        particleSystem.createCelebration('حظاً أوفر في المرة القادمة! 💪');
-    }
-
-    // Switch teams
-    gameState.currentTeam = gameState.currentTeam === 'A' ? 'B' : 'A';
-    updateTeamIndicator();
-
-    document.getElementById('nextQuestionBtn').classList.remove('hidden');
-}
+ 
 
 // Enhanced Team Indicator
 function updateTeamIndicator() {
