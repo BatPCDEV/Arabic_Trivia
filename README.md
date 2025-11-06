@@ -85,8 +85,28 @@ Arabic_Trivia/
 
 ### Local Development
 1. Clone or download this repository
-2. Open `index.html` in your web browser
-3. Start playing immediately!
+2. Ensure all files are in the same directory: `index.html`, `styles.css`, `game.js`, `questions.js`
+3. Open `index.html` in your web browser
+4. Start playing immediately!
+
+### File Dependencies
+
+The game requires all files to be present and properly linked:
+
+```
+index.html (main entry point)
+├── links to: styles.css
+├── loads: questions.js (first)
+└── loads: game.js (second)
+```
+
+### Development Notes
+
+- **styles.css**: Contains all visual styles, animations, and responsive design
+- **questions.js**: Must be loaded before `game.js` as it provides the question database
+- **game.js**: Contains all game logic and uses questions from `questions.js`
+- **Modular Design**: Easy to customize styles without touching game logic
+- **Question Management**: Edit `questions.js` directly to add default questions
 
 ### Web Hosting
 - **GitHub Pages**: Free static hosting
