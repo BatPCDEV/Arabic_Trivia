@@ -611,18 +611,54 @@ body::before {
 
 .team-score {
     flex: 1;
-    background: white;
-    border-radius: 15px;
-    padding: 20px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 249, 250, 0.9) 100%);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow:
+        0 5px 20px rgba(0, 0, 0, 0.1),
+        0 0 30px rgba(255, 154, 0, 0.05);
     border: 2px solid #f0f0f0;
-    transition: all 0.3s;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.team-score::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+    border-radius: 20px;
+    opacity: 0;
+    transition: opacity 0.4s;
+    z-index: -1;
 }
 
 .team-score.active {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0, 123, 255, 0.3);
-    border-color: #007bff;
+    transform: translateY(-8px) scale(1.05);
+    box-shadow:
+        0 15px 40px rgba(255, 154, 0, 0.3),
+        0 5px 25px rgba(255, 107, 107, 0.2),
+        0 0 50px rgba(255, 215, 0, 0.2);
+    border-color: #FFD700;
+    background: linear-gradient(135deg, rgba(255, 251, 230, 0.95) 0%, rgba(255, 243, 205, 0.9) 100%);
+}
+
+.team-score.active::before {
+    opacity: 1;
+    animation: teamScoreGlow 2s ease-in-out infinite;
+}
+
+@keyframes teamScoreGlow {
+    0%, 100% {
+        background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.2), transparent);
+    }
+    50% {
+        background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.4), transparent);
+    }
 }
 
 .team-score h3 {
