@@ -148,10 +148,10 @@
                 <h1 class="game-title">✏️ محرر الأسئلة</h1>
 
                 <div class="editor-tabs">
-                    <button class="editor-tab active" onclick="showEditorCategory('countries')">🌍 الدول</button>
-                    <button class="editor-tab" onclick="showEditorCategory('football')">⚽ كرة القدم</button>
-                    <button class="editor-tab" onclick="showEditorCategory('puzzles')">❓ الألغاز</button>
-                    <button class="editor-tab" onclick="showEditorCategory('speed')">🕒 السرعة</button>
+                    <button class="editor-tab active" onclick="showEditorCategory('countries', this)">🌍 الدول</button>
+                    <button class="editor-tab" onclick="showEditorCategory('football', this)">⚽ كرة القدم</button>
+                    <button class="editor-tab" onclick="showEditorCategory('puzzles', this)">❓ الألغاز</button>
+                    <button class="editor-tab" onclick="showEditorCategory('speed', this)">🕒 السرعة</button>
                 </div>
 
                 <div class="question-form">
@@ -200,6 +200,9 @@
             </div>
         </div>
     </div>
+
+    <!-- Particle layer for visual effects -->
+    <div class="particle-container" id="particleLayer" aria-hidden="true"></div>
 
     <!-- Load external JavaScript files -->
     <script src="questions.js"></script>
